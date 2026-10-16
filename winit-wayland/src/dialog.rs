@@ -108,6 +108,10 @@ impl Dialog {
     pub(crate) fn xdg_toplevel(&self) -> Option<NonNull<c_void>> {
         self.common.xdg_toplevel()
     }
+
+    pub(crate) fn is_tiled(&self) -> bool {
+        self.common.is_tiled()
+    }
 }
 
 impl CoreWindow for Dialog {

@@ -267,6 +267,10 @@ impl WindowCommon {
     }
 
     /// Only meaningful for a top-level surface.
+    pub(crate) fn is_tiled(&self) -> bool {
+        self.state.lock().unwrap().is_tiled()
+    }
+
     pub(crate) fn fullscreen(&self) -> Option<Fullscreen> {
         self.state.lock().unwrap().fullscreen()
     }
