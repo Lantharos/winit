@@ -25,6 +25,7 @@ pub(crate) enum Backend {
 pub(crate) struct PlatformSpecificEventLoopAttributes {
     pub(crate) forced_backend: Option<Backend>,
     pub(crate) any_thread: bool,
+    pub(crate) reconnect: bool,
 }
 
 pub(crate) fn create_event_loop(
@@ -76,7 +77,7 @@ pub(crate) fn create_event_loop(
     // Create the display based on the backend.
     match backend {
         #[cfg(wayland_platform)]
-        Backend::Wayland => Ok(Box::new(wayland::EventLoop::new()?)),
+        Backend::Wayland => Ok(Box::new(wayland::EventLoop::new(attributes.reconnect)?)),
         #[cfg(x11_platform)]
         Backend::X => Ok(Box::new(x11::EventLoop::new()?)),
     }
