@@ -31,6 +31,7 @@ use wayland_client::protocol::wl_shm::Format;
 use winit_core::data_transfer::DataTransferId;
 use winit_core::error::{NotSupportedError, RequestError};
 use winit_core::event_loop::ActiveEventLoop as CoreActiveEventLoop;
+use winit_core::monitor::MonitorHandleProvider;
 use winit_core::window::{
     ActivationToken, PlatformWindowAttributes, Window as CoreWindow, WindowAnchor, WindowId,
 };
@@ -96,6 +97,21 @@ pub trait EventLoopBuilderExtWayland {
     /// [`destroy_surfaces`]: winit_core::application::ApplicationHandler::destroy_surfaces
     /// [`can_create_surfaces`]: winit_core::application::ApplicationHandler::can_create_surfaces
     fn with_reconnect(&mut self, reconnect: bool) -> &mut Self;
+}
+
+/// Additional methods on [`MonitorHandle`] that are specific to Wayland.
+///
+/// [`MonitorHandle`]: winit_core::monitor::MonitorHandle
+pub trait MonitorHandleExtWayland {
+    /// The size of the output in logical pixels, as the compositor lays it out, which
+    /// accounts for fractional scaling where [`MonitorHandleProvider::scale_factor`] can't.
+    fn logical_size(&self) -> Option<LogicalSize<u32>>;
+}
+
+impl MonitorHandleExtWayland for dyn MonitorHandleProvider + '_ {
+    fn logical_size(&self) -> Option<LogicalSize<u32>> {
+        self.cast_ref::<output::MonitorHandle>()?.logical_size()
+    }
 }
 
 /// Additional methods on [`Window`] that are specific to Wayland.
