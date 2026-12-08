@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::num::NonZeroU32;
 
-use dpi::{LogicalPosition, PhysicalPosition};
+use dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
 use sctk::output::{Mode, OutputData};
 use sctk::reexports::client::Proxy;
 use sctk::reexports::client::protocol::wl_output::WlOutput;
@@ -16,6 +16,14 @@ impl MonitorHandle {
     #[inline]
     pub(crate) fn new(proxy: WlOutput) -> Self {
         Self { proxy }
+    }
+
+    pub(crate) fn logical_size(&self) -> Option<LogicalSize<u32>> {
+        let output_data = self.proxy.data::<OutputData>().unwrap();
+        output_data.with_output_info(|info| {
+            let (width, height) = info.logical_size?;
+            Some(LogicalSize::new(width.try_into().ok()?, height.try_into().ok()?))
+        })
     }
 }
 
